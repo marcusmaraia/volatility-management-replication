@@ -1,0 +1,65 @@
+\begin{thebibliography}{11}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Cederburg et~al.(2020)Cederburg, O'Doherty, Wang, and Yan]{cederburg2020}
+Scott Cederburg, Michael~S. O'Doherty, Feifei Wang, and Xuemin~(Sterling) Yan.
+\newblock On the performance of volatility-managed portfolios.
+\newblock \emph{Journal of Financial Economics}, 138\penalty0 (1):\penalty0 95--117, 2020.
+\newblock \doi{10.1016/j.jfineco.2020.04.015}.
+
+\bibitem[DeMiguel et~al.(2009)DeMiguel, Garlappi, and Uppal]{demiguel2009}
+Victor DeMiguel, Lorenzo Garlappi, and Raman Uppal.
+\newblock Optimal versus naive diversification: How inefficient is the {1/N} portfolio strategy?
+\newblock \emph{Review of Financial Studies}, 22\penalty0 (5):\penalty0 1915--1953, 2009.
+
+\bibitem[Fama and French(1993)]{fama1993}
+Eugene~F. Fama and Kenneth~R. French.
+\newblock Common risk factors in the returns on stocks and bonds.
+\newblock \emph{Journal of Financial Economics}, 33\penalty0 (1):\penalty0 3--56, 1993.
+
+\bibitem[French(2026)]{french2026}
+Kenneth~R. French.
+\newblock {Kenneth R. French Data Library}: {U.S.} {Fama--French} three-factor data, 2026.
+\newblock URL \url{https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html}.
+\newblock Monthly and daily archives; September 2026 CRSP database vintage.
+
+\bibitem[Holm(1979)]{holm1979}
+Sture Holm.
+\newblock A simple sequentially rejective multiple test procedure.
+\newblock \emph{Scandinavian Journal of Statistics}, 6\penalty0 (2):\penalty0 65--70, 1979.
+
+\bibitem[Jobson and Korkie(1981)]{jobson1981}
+J.~D. Jobson and Bob~M. Korkie.
+\newblock Performance hypothesis testing with the {Sharpe} and {Treynor} measures.
+\newblock \emph{Journal of Finance}, 36\penalty0 (4):\penalty0 889--908, 1981.
+
+\bibitem[Memmel(2003)]{memmel2003}
+Christoph Memmel.
+\newblock Performance hypothesis testing with the {Sharpe} ratio.
+\newblock \emph{Finance Letters}, 1:\penalty0 21--23, 2003.
+
+\bibitem[Moreira and Muir(2017)]{moreira2017}
+Alan Moreira and Tyler Muir.
+\newblock Volatility-managed portfolios.
+\newblock \emph{Journal of Finance}, 72\penalty0 (4):\penalty0 1611--1644, 2017.
+
+\bibitem[Newey and West(1987)]{newey1987}
+Whitney~K. Newey and Kenneth~D. West.
+\newblock A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix.
+\newblock \emph{Econometrica}, 55\penalty0 (3):\penalty0 703--708, 1987.
+
+\bibitem[Politis and Romano(1992)]{politis1992}
+Dimitris~N. Politis and Joseph~P. Romano.
+\newblock A circular block-resampling procedure for stationary data.
+\newblock In Raoul LePage and Lynne Billard, editors, \emph{Exploring the Limits of Bootstrap}, pages 263--270. John Wiley, 1992.
+
+\bibitem[White(1980)]{white1980}
+Halbert White.
+\newblock A heteroskedasticity-consistent covariance matrix estimator and a direct test for heteroskedasticity.
+\newblock \emph{Econometrica}, 48\penalty0 (4):\penalty0 817--838, 1980.
+
+\end{thebibliography}

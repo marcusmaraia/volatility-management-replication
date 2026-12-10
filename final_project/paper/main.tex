@@ -1,0 +1,264 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.92in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,graphicx,xcolor,float}
+\usepackage[authoryear,round]{natbib}
+\usepackage{hyperref}
+\usepackage{tikz}
+\definecolor{ink}{HTML}{233B30}
+\definecolor{accent}{HTML}{145B3D}
+\definecolor{palebg}{HTML}{E8F4EC}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent,pdftitle={The Cost of Being Defensive},pdfauthor={Marcus Maraia}}
+\pagestyle{plain}
+\setlength{\parskip}{0.38em}\setlength{\parindent}{0pt}
+\newcommand{\tcaption}[1]{\par\smallskip{\footnotesize\textit{Note:} #1\par}}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-3.3ex \@plus -1ex \@minus -.2ex}{2.2ex \@plus .2ex}{\normalfont\Large\bfseries\color{accent}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-2.8ex \@plus -1ex \@minus -.2ex}{1.2ex \@plus .2ex}{\normalfont\large\bfseries\color{ink}}}
+\makeatother
+\newcommand{\SR}{\mathrm{SR}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries\textcolor{ink}{The Cost of Being Defensive}}\\[0.3em]
+{\large Empirical Volatility Management:\\Risk Reduction versus Risk-Adjusted Performance}\\[0.75em]
+Marcus Maraia\\
+University of Pennsylvania\\
+STAT 5200: Applied Econometrics I\\
+December 2026
+\end{center}
+\vspace{0.3em}
+\begin{abstract}
+Does reducing equity exposure after periods of high volatility improve risk-adjusted returns? I replicate selected results from \citet{cederburg2020} for the U.S. market, size, and value factors and extend the analysis to January 2019--December 2025 using an inverse-variance strategy calibrated before 2019, with exposure limits and transaction costs. Managed portfolios have lower realized volatility and smaller maximum drawdowns, but also lower estimated Sharpe ratios for all three factors. The market Sharpe ratio declines from 0.848 to 0.432. Evidence of statistically significant Sharpe deterioration is sensitive to the inference specification. Lagged realized variance is positively associated with subsequent variance; the return coefficients are not significant at the 5\% level. For the market factor, lower average exposure and unfavorable exposure-return covariance explain more of the mean-return shortfall than trading costs. Comparisons with constant-exposure portfolios further illustrate the realized opportunity cost of reducing exposure. These results distinguish realized risk reduction from improved risk-adjusted performance in the recent sample.
+\end{abstract}
+\vspace{0.2em}
+{\small\textbf{Keywords:} volatility management, Fama--French factors, Sharpe ratio, transaction costs, mean--variance analysis.}
+\section{Introduction and Literature Review}
+Reducing equity exposure after a month of high volatility can limit losses if elevated risk persists. It can also reduce participation in subsequent market recoveries. An equity factor is the return on a portfolio constructed to capture a particular source of market exposure, such as market, size, or value. In this paper volatility is the standard deviation of returns; variance is its square. Excess return is return above the risk-free rate, or the return on a self-financing long--short factor. Here, defensive investing refers specifically to reducing factor exposure in response to high recent volatility, rather than selecting defensive sectors or individual securities. The relevant question is whether dynamic volatility management improves risk-adjusted performance beyond what can be achieved by simply reducing exposure.
+
+\citet{moreira2017} motivate volatility-managed portfolios by the empirical disconnect between expected returns and conditional variance. If high variance tends to persist while expected returns do not rise proportionately, a rule that weights risky returns by the inverse of predicted variance can improve a mean--variance allocation, which balances expected return against variance. For a single risky excess return, let $w_t$ denote the investor's exposure to the factor in month $t$, chosen before that month's return is realized. Let $\mu_t$ and $\sigma_t^2$ denote its conditional mean and variance, respectively, given information available through month $t-1$, and let $\gamma>0$ denote risk aversion: a larger value places more weight on variance relative to expected return. Maximizing $w_t\mu_t-\gamma w_t^2\sigma_t^2/2$ gives the first-order condition $\mu_t-\gamma w_t\sigma_t^2=0$, so $w_t=\mu_t/(\gamma\sigma_t^2)$ is the unconstrained maximum when $\sigma_t^2>0$. When expected return is positive and roughly stable, higher forecast variance therefore implies a smaller optimal position. This is the economic motivation for the rule; it is not an assumption that subsequent returns are predictable with certainty. \citet{cederburg2020} (hereafter COWY) study 103 equity strategies. They compare individual Sharpe ratios, use regressions of managed returns on original returns (spanning regressions) to test whether managed factors expand the historical investment opportunity set, and estimate portfolio allocations recursively using only past observations. They find that managed factors do not consistently beat their unmanaged counterparts directly, even though many spanning-regression intercepts (alphas) are positive, and that recursively estimated combinations generally fail to outperform the simpler alternatives. This distinction motivates testing whether a positive historical intercept is actually useful to an investor making decisions with only past information.
+
+I extend the historical replication by evaluating a fixed-calibration rule with exposure limits and transaction costs for the three publicly available Fama--French factors. I estimate the scaling parameter over July 1963--December 2018 and hold it fixed during January 2019--December 2025. The primary outcome is the difference in net annualized Sharpe ratios relative to unit exposure. I also examine volatility, drawdowns, and certainty-equivalent returns, which measure mean--variance utility. Lagged-variance regressions, constant-exposure benchmarks, return-gap decomposition, high-volatility rebounds, and risk-aversion thresholds help interpret the performance differences. These supplementary analyses are exploratory. The \href{https://github.com/marcusmaraia/volatility-management-replication}{GitHub repository} contains the historical replication, and the accompanying \texttt{final\_project/} supplement provides data, code, and reproduction instructions.
+\section{Data}
+The data are monthly and daily U.S. Fama--French three-factor returns from the Kenneth R. French Data Library \citep{french2026}. MKT (Mkt--RF) is the broad stock market return, weighting stocks by market capitalization, less the one-month Treasury-bill return. SMB (small minus big) is the return spread of small versus large capitalization stocks; HML (high minus low) is the spread of returns on stocks with high versus low ratios of accounting book equity to market equity \citep{fama1993}. SMB and HML are long--short portfolios: each combines a long position in one group of stocks with a short position in another to measure the corresponding return spread. They are not long-only stock portfolios. RF denotes the risk-free return, supplied in the monthly file but not added to the primary excess-return series. A unit of factor exposure means multiplying its published return by one; an exposure of zero is no factor position, and an exposure of two doubles the factor return before costs. Percentages in both files are divided by 100. The files use the September 2026 release of data from the Center for Research in Security Prices (CRSP). I preserve these files in the replication supplement so that the analysis can be reproduced using the same data.
+
+I reconstruct the monthly data using the first contiguous records of each archive, align daily and monthly observations by year-month, and verify consecutive calendar months. The comparison below separates the historical direct and spanning-regression replication, its expanding-window portfolio evaluation, and the fixed-calibration recent extension. The historical sample targets the published three-factor replication. The July 1963 start and December 2018 cutoff provide a common 666-month estimation history for the three factors. The January 2019--December 2025 window is a recent nonoverlapping period outside that calibration, including the months before COVID and the subsequent recovery. The dates define the comparison; they were not selected through a search for the most favorable performance. The research design was not established before the evaluation period occurred.
+\begin{center}
+\begin{tabular}{llr}\toprule
+Exercise & Period & Months\\\midrule
+Historical direct and spanning & Aug. 1926--Dec. 2016 & 1,085\\
+Recursive initial estimation & Aug. 1926--Jul. 1936 & 120\\
+Recursive evaluation & Aug. 1936--Dec. 2016 & 965\\
+Fixed recent calibration & Jul. 1963--Dec. 2018 & 666\\
+Fixed recent evaluation & Jan. 2019--Dec. 2025 & 84\\\bottomrule
+\end{tabular}
+\end{center}
+The combined 750-month calibration and evaluation sample contains 15,731 daily records. Over these 750 months, average annualized market realized volatility is 13.450\%. This descriptive measure is based on daily returns centered by their monthly mean and annualized using 252 trading days. The portfolio signal below instead uses squared daily returns without subtracting their mean. The reconstructed monthly data were checked against the archived processed file; the historical first usable observation is August 1926 because the signal requires July daily returns. The extension begins with December 2018 daily returns determining January 2019 exposure. Although the strategy uses only observations dated before each investment decision, the archived historical returns may reflect revisions made after those dates. In 2025, the French Data Library also changed how monthly returns are constructed, including the treatment of reinvested dividends \citep{french2026}. Consequently, the recent exercise is a historical evaluation with a fixed training cutoff, not a reconstruction of exactly what investors knew at the time.
+\begin{table}[H]\centering
+\caption{Descriptive statistics of monthly decimal-return inputs, expressed in percent}
+\input{tables/descriptive}
+\tcaption{N is the number of months; mean, sample standard deviation (SD), minimum and maximum are monthly percentages; RF is the risk-free rate. Own calculations from the preserved French archives.}
+\end{table}
+The evaluation period differs economically from the training period: MKT's mean monthly excess return increases from 0.52\% to 1.22\%, whereas SMB and HML have negative sample means. HML's monthly volatility rises from 2.76\% to 4.28\%. These descriptive differences illustrate why performance under a rule calibrated on historical returns may differ in the later sample.
+\section{Econometric Methodology}
+\subsection{Historical volatility management}
+Let $t$ index months and $j$ trading days. For each factor, $r_t$ and $r_{tj}$ are its monthly and daily excess returns in decimals, and $J_t$ is the number of trading days in month $t$. Following COWY, define the realized variance $v_t$ and the managed return:
+\begin{equation}
+v_t=\frac{22}{J_t}\sum_{j=1}^{J_t}r_{tj}^2,\qquad
+r^m_{t+1}=w_{t+1}r_{t+1},\qquad w_{t+1}=\frac{c}{v_t}.
+\end{equation}
+Here $w_{t+1}$ is next month's factor exposure, $r^m_{t+1}$ is the managed factor return before costs, and $c>0$ is a scaling constant. The variance estimator is the mean squared daily return multiplied by 22, approximating the number of trading days in a month. Daily returns are not centered around their mean for this measure. The variance estimate is observed only after month $t$ ends. The exposure for month $t+1$ therefore uses month $t$ rather than contemporaneous returns; higher measured variance produces a lower weight. The constant $c$ controls the average size of the position. Since $\operatorname{sd}(c r_t/v_{t-1})=c\operatorname{sd}(r_t/v_{t-1})$ for positive $c$, equating this with the original factor's volatility gives
+$c=\operatorname{sd}(r_t)/\operatorname{sd}(r_t/v_{t-1})$, with sample standard deviations taken over the full historical sample. The rule requires positive lagged variance and nonzero standard deviations. The normalization uses hindsight. It is not an investable full-sample rule. A positive constant rescales the managed returns without changing their Sharpe ratio when there is no cap or cost.
+
+The spanning regression is
+\begin{equation}
+r_t^m=\alpha+\beta r_t+u_t.
+\end{equation}
+I estimate the regression by ordinary least squares (OLS), interpreting it as a linear projection rather than a causal relationship. The parameter $\alpha$ is the intercept, or alpha. The slope $\beta$ measures the managed return's linear sensitivity to the original factor, $u_t$ is the regression residual, and the null hypothesis is $H_0:\alpha=0$. The intercept measures the managed factor's average return in excess of the return accounted for by its linear exposure to the original factor; I use White's heteroskedasticity-consistent (HC0) covariance estimator \citep{white1980}, which allows unequal error variances but does not generally correct for correlation over time. A positive intercept suggests that adding the managed factor may improve the historical mean--variance investment opportunity set. However, since the fitted mean satisfies $\overline{r^m}=\hat\alpha+\hat\beta\bar r$ (a bar denotes a sample mean and a hat an estimate), a positive alpha need not imply that the managed return has a higher mean or Sharpe ratio than the original return.
+
+For the recursive exercise, the first 120 months establish the initial training window. This exercise asks whether an investor can choose a combination of the original and managed versions before observing the next return. The estimation window expands by one observation each month; it never includes that month's return when estimating its portfolio weights. At each $t$, I recalculate the scaling parameter $c_t$ to match original and managed sample volatilities over months preceding $t$. From those same observations I estimate the mean vector $\hat\mu_t$ and covariance matrix $\hat\Sigma_t$ for the original and managed returns (ordered managed first, original second). The vector contains the two sample means; the matrix contains their variances and covariance. Following COWY, write $\mathbf x_t=(x_t^m,x_t)^{\prime}$, with the prime denoting transpose. Maximizing $\mathbf x_t^{\prime}\hat\mu_t-\gamma\mathbf x_t^{\prime}\hat\Sigma_t\mathbf x_t/2$ gives $\hat\mu_t-\gamma\hat\Sigma_t\mathbf x_t=0$, hence $\mathbf x_t=\hat\Sigma_t^{-1}\hat\mu_t/\gamma$ for a positive-definite covariance matrix and $\gamma=5$. If $x_t^m$ and $x_t$ are the managed and original portfolio weights, their net underlying-factor exposure is $y_t=x_t^m c_t/v_{t-1}+x_t$. I clip this exposure to $[-5,5]$ as in the replication; this is not a separate constrained two-asset optimization. The comparison portfolio uses the similarly bounded original-only allocation $\hat\mu_{r,t}/(\gamma\hat\sigma^2_{r,t})$, where $\hat\mu_{r,t}$ and $\hat\sigma^2_{r,t}$ are the original factor's estimated mean and variance using prior observations. A negative weight corresponds to reversing the factor exposure. Realized returns are $y_tr_t$. The implementation follows the total-exposure restriction in COWY's section 4.3.1; the caption of their Table 5 describes the sum of absolute weights in the original and managed factors, which is not mathematically identical. The analysis therefore replicates selected results in Tables 1, 3, and 5 of COWY, rather than reproducing their full set of portfolios or original computational environment.
+\subsection{Fixed 2019--2025 extension}
+Replacing conditional variance in the mean--variance motivation with $v_{t-1}$ gives the inverse-variance form when expected return is treated as roughly constant. Rather than estimate expected return, I use the historical volatility-matching normalization over the training sample $\mathcal T$ (July 1963--December 2018) only. I cap exposure at two. The calibration, capped exposure $w_t$, and net managed return $r_t^{net}$ are
+\begin{align}
+c_{\mathcal T}&=\frac{\operatorname{sd}_{\mathcal T}(r_t)}{\operatorname{sd}_{\mathcal T}(r_t/v_{t-1})},\\
+w_t&=\min\{2,c_{\mathcal T}/v_{t-1}\}, \quad
+r_t^{net}=w_tr_t-0.001|w_t-w_{t-1}|.
+\end{align}
+The cap of two and cost of 10 basis points (bp) per unit of exposure change are illustrative, not empirically optimized or estimated from trades. One basis point equals 0.01 percentage points. For example, if exposure falls from one to 0.5 and the factor earns 2\%, the gross return is 1\% and the net return is 0.95\% after a 5 bp charge. Exposure is nonnegative, including for long--short factors. I set the exposure immediately before the first evaluation trade to zero and assume no liquidation at the end of the sample. The unmanaged benchmark holds unit exposure without an entry charge. A supplemental check applies the same entry cost to that benchmark. The turnover charge approximates changes in factor exposure and excludes constituent trading, short selling, borrowing, and financing expenses. Sensitivity tests vary the cap and cost while preserving the main specification.
+
+To isolate whether the rule's lower risk is sufficient to explain the investment outcome, define two constant-weight benchmarks. The first comparison holds constant exposure $q$, determined prior to 2019. It sets $q=\operatorname{sd}_{\mathcal T}(w_t r_t)/\operatorname{sd}_{\mathcal T}(r_t)$ using capped training returns before costs, so the gross volatility of this constant exposure matches that of the capped managed strategy in training. This follows by solving $q\operatorname{sd}_{\mathcal T}(r_t)=\operatorname{sd}_{\mathcal T}(w_t r_t)$ for positive $q$. It remains fixed in evaluation, with a 10 bp charge per unit at entry. The second comparison holds constant exposure $q^*$, selected after observing the evaluation-period returns (the star denotes this realized-risk match). It uses $q^*=\operatorname{sd}_{2019:2025}(r_t^{net})/\operatorname{sd}_{2019:2025}(r_t)$ with no cost. This matches realized volatility exactly using evaluation information. Positive constant scaling preserves the original gross Sharpe ratio because it multiplies both the mean and standard deviation by the same amount. It is an ex post diagnostic, not a trading strategy that could have been implemented in advance.
+Figure~\ref{fig:timing} summarizes the information available at each stage of the monthly decision.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[>=stealth, every node/.style={font=\footnotesize,align=center},
+  box/.style={draw=accent,rounded corners=2pt,fill=palebg,text=ink,minimum height=1.68cm,text width=3.45cm,inner sep=5pt},
+  arr/.style={->,thick,draw=accent}]
+\node[box,text width=4.7cm] (cal) at (0,2.2) {\textbf{One-time calibration}\\Jul. 1963--Dec. 2018\\Estimate and fix $c_{\mathcal T}$};
+\node[box] (prior) at (-4.4,0) {\textbf{End of month $t-1$}\\Observe daily factor returns\\Compute $v_{t-1}$};
+\node[box] (decision) at (0,0) {\textbf{Start of month $t$}\\Set capped exposure\\$w_t=\min\{2,c_{\mathcal T}/v_{t-1}\}$};
+\node[box] (outcome) at (4.4,0) {\textbf{End of month $t$}\\Observe factor return $r_t$\\Deduct turnover cost};
+\draw[arr] (cal.south) -- (decision.north);
+\draw[arr] (prior.east) -- (decision.west);
+\draw[arr] (decision.east) -- (outcome.west);
+\end{tikzpicture}
+\caption{Timing of the fixed-calibration volatility-management strategy. Exposure is determined before $r_t$ is observed and the monthly decision repeats throughout 2019--2025 without re-estimating $c_{\mathcal T}$. This is a methodological diagram, not an empirical estimate.}\label{fig:timing}
+\end{figure}
+\subsection{Volatility Persistence and Return Predictability}
+The economic argument for volatility scaling is that recent risk is informative about future risk but need not be equally informative about expected returns. I examine these two claims separately with factor-specific ordinary least squares regressions:
+\begin{align}
+\log v_t &= a+\phi\log v_{t-1}+e_t,\\
+100r_t &= b+\delta\log v_{t-1}+\varepsilon_t.
+\end{align}
+Here $\log$ denotes the natural logarithm; $a$ and $b$ are the two intercepts, and $e_t$ and $\varepsilon_t$ are the corresponding regression errors. The first slope $\phi$ measures realized-variance persistence on a log scale; $\phi>0$ means higher past variance tends to precede higher variance. The second slope $\delta$ measures the change in subsequent monthly excess return, in percentage points, associated with a one-unit increase in log lagged variance. The null hypotheses (the claims tested for zero association) are $H_0:\phi=0$ and $H_0:\delta=0$, respectively. Log variance reduces the influence of extreme spikes on scale while retaining their information. I fit both equations separately in the calibration and evaluation samples, using the same lag alignment as the portfolio rule. The evaluation regressions are estimated after observing the evaluation sample to describe the relationship in that period. They do not determine portfolio positions and are not formal tests of whether coefficients change across periods. Both equations describe linear projections, not structural relationships; zero slope does not rule out nonlinear predictability.
+\subsection{Metrics and uncertainty}
+The Sharpe ratio measures mean excess return per unit of return volatility. When excess returns have a negative mean, a decline in volatility alone can make the ratio more negative. The certainty-equivalent return (CER) is the mean return minus a penalty for variance, where the size of the penalty depends on risk aversion. It expresses the mean--variance objective as a return. Let $\bar r$ and $s_r$ denote a strategy's sample mean and sample standard deviation of monthly excess returns, respectively. For comparability with the published study, I annualize monthly moments using $12\bar r$ for mean return, $\sqrt{12}s_r$ for volatility, and $\sqrt{12}\bar r/s_r$ for the Sharpe ratio. These scaling conventions do not account for autocovariances in annual returns. The certainty equivalent is $12(\bar r-\gamma s_r^2/2)$ with $\gamma=5$, following COWY. I also vary $\gamma$ to identify when variance reduction offsets a loss in mean return. Maximum drawdown measures the largest proportional decline from a prior peak. For a strategy's monthly excess returns $r_j$, define the cumulative excess-return index $W_t=\prod_{j=1}^{t}(1+r_j)$, initialized at $W_0=1$. The signed maximum drawdown is the minimum of $W_t/\max_{0\leq j\leq t}W_j-1$ over all evaluation months. This is a hypothetical cumulative index built from excess returns, not the compounded total return of an investable portfolio: risk-free interest and additional funding costs are excluded.
+
+The paired performance comparisons test whether the two strategies have equal Sharpe ratios, mean returns, or certainty-equivalent returns, depending on the statistic. If the null is rejected, the sign of the estimated difference shows which strategy performs better by that criterion.
+
+For regression inference, the maintained conditions are stable projection moments within each fitted sample, finite score variance and a full-rank design. No causal or strict-exogeneity assumption is imposed; the population projection errors are orthogonal to the included regressors. Let $X$ be the design matrix of explanatory variables, including an intercept, and let $\mathbf z_t$ be its row for month $t$ written as a column vector; the prime denotes transpose. Let $\hat u_t$ denote the fitted regression residual. The estimated coefficient covariance matrix, from which standard errors are calculated, is the OLS sandwich estimator $\widehat V=(X^{\prime}X)^{-1}\widehat S(X^{\prime}X)^{-1}$, where $\widehat S$ estimates the covariance of the summed regression scores (each explanatory-variable vector multiplied by its fitted residual). HC0 sets $\widehat S=\sum_t\mathbf z_t\mathbf z_t^{\prime}\hat u_t^2$ \citep{white1980}. The Newey--West HAC estimator \citep{newey1987} adds symmetric score cross-products at lag $j$ with Bartlett weights $1-j/(L+1)$, $j=1,\ldots,L$. I use a three-month window ($L=3$) for short-run dependence and multiply the covariance by $n/(n-k)$, where $n$ is the number of observations and $k$ the number of coefficients. HC0 requires uncorrelated scores; HAC allows weak serial dependence, but a fixed three-lag window may miss longer dependence. Historical HC0 results remain the primary replication; HAC alpha tests provide a robustness check. I also use HAC standard errors for the signal regressions and assess the slopes using two-sided asymptotic normal tests. 
+
+The historical performance tests follow COWY. Let $i=0$ denote the original-only strategy and $i=1$ the managed or combined strategy, with monthly sample means $\bar r_i$, standard deviations $s_i$, and monthly Sharpe ratios $S_i=\bar r_i/s_i$. Let $\rho$ be the sample return correlation and $c_{01}$ the sample covariance between the two returns. The Jobson--Korkie test with Memmel's correction \citep{jobson1981,memmel2003} uses the standard error of the Sharpe difference
+\begin{equation}
+\operatorname{SE}(S_1-S_0)=
+\sqrt{\frac{2(1-\rho)+(S_0^2+S_1^2)/2-\rho^2S_0S_1}{n}}.
+\end{equation}
+Multiplying the difference and its standard error by $\sqrt{12}$ gives the annualized comparison without changing the test statistic. For certainty-equivalent returns, COWY apply the normal-moment approximation of \citet{demiguel2009}. Define the monthly CER difference $D=(\bar r_1-\bar r_0)-\gamma(s_1^2-s_0^2)/2$. Its standard error is
+\begin{equation}
+\operatorname{SE}(D)=
+\sqrt{\frac{s_0^2+s_1^2-2c_{01}+(\gamma^2/2)(s_0^4+s_1^4-2c_{01}^2)}{n}}.
+\end{equation}
+Both formulas use an asymptotic normal approximation for functions of the paired sample means and variances (the delta method). Each difference divided by its standard error is assessed against the standard normal distribution. The textbook formulas assume independent monthly return pairs with joint normal moments and positive variances. They allow contemporaneous correlation but omit serial dependence, so their historical p-values are approximate for managed returns. 
+
+For the recent sample I use the circular block bootstrap of \citet{politis1992}: I draw contiguous paired managed and benchmark return blocks of 3, 6, and 12 months with replacement, wrapping from the last observation to the first and retaining $n$ observations. For each block length I generate 5,000 samples with fixed random seeds and report 95\% percentile confidence intervals from the 2.5th and 97.5th percentiles and centered two-sided bootstrap $p$-values. Let $\widehat{\Delta}$ denote the observed managed-minus-benchmark difference in annualized Sharpe ratio or CER and $\Delta_b^*$ its value in replicate $b$, $b=1,\ldots,B$, where $B=5,000$. The indicator $\mathbf 1\{\cdot\}$ equals one when its stated condition holds and zero otherwise. I compute the centered two-sided bootstrap value as $\widehat p=[1+\sum_{b=1}^{B}\mathbf{1}\{|\Delta_b^*-\widehat{\Delta}|\geq|\widehat{\Delta}|\}]/(B+1)$. A p-value below the chosen significance level indicates rejection of the stated null hypothesis under the test assumptions. All tests are two-sided at a nominal 5\% threshold. Block resampling assumes approximately stationary, weakly dependent paired returns with adequate moments and nonzero variance. It preserves short-run dependence but treats the realized return paths as given, without re-estimating the training rule; structural changes may undermine the approximation. 
+
+To test $H_0:E[d_t]=0$ (zero expected monthly return difference), let $d_t=r_t^{net}-r_t$ for the unit-exposure comparison and estimate $d_t=\eta+\epsilon_t$, where $\eta$ is the mean difference and $\epsilon_t$ the regression error. I use Bartlett HAC \citep{newey1987} with three lags and a small-sample covariance correction (normal reference); it answers a mean-return rather than a Sharpe question. Holm's sequential adjustment \citep{holm1979} controls the probability of at least one false rejection across the three Sharpe tests for a given block length and benchmark, not across every exploratory test in the paper.
+\newpage
+\section{Empirical Results}
+\subsection{Historical replication}
+\begin{table}[H]\centering
+\caption{Selected historical direct Sharpe and spanning results}\label{tab:historical}
+\input{tables/historical}
+\tcaption{1,085 months per factor. Raw refers to unmanaged unit exposure; managed refers to volatility-scaled exposure. SR = annualized Sharpe ratio; $p$ (SR) tests equal Sharpe ratios and $p$ ($\alpha$) tests zero alpha. Alpha is annualized in percentage points. Published SR refers to the managed factor; published alpha and Sharpe values are from Tables 3 and 1 in COWY; tests are computed on preserved data.}
+\end{table}
+Table~\ref{tab:historical} reproduces the broad published estimates. Only MKT has a higher stand-alone Sharpe ratio (0.420 to 0.513), but its two-sided $p=0.310$ does not reject equality. SMB and HML deteriorate. The market's alpha of 4.607\% annually is positive and significant (test statistic 3.070, $p=0.0021$). There is no contradiction: the regression intercept measures incremental return relative to the factor's linear exposure, whereas the Sharpe comparison measures each strategy independently. HC0 does not establish robustness to serial dependence. The HML alpha is positive but not statistically significant at 5\%.
+\begin{table}[H]\centering
+\caption{Complete historical spanning-regression estimates}\label{tab:spanning}
+\input{tables/spanning_full}
+\tcaption{$N=1,085$ months per factor; alpha and its standard errors/interval are annualized percentage points, beta is unitless, HC0 CI uses the normal 1.96 critical value. SE means standard error; CI means confidence interval; adjusted $R^2$ measures the fraction of variation explained, adjusted for model size. HAC $p_\alpha$ tests the intercept using Bartlett lag 3. The preceding table reports the original HC0 alpha tests.}
+\end{table}
+Table~\ref{tab:spanning} reports both fitted coefficients, their heteroskedasticity-robust standard errors and adjusted $R^2$. Market beta is 0.631 and adjusted $R^2$ is 0.397, so the managed factor has a lower linear exposure to the market and substantial residual variation. SMB and HML likewise have betas below one. The MKT alpha's HC0 95\% interval is 1.67--7.55 annual percentage points; it also rejects zero with HAC inference ($p=0.0037$). SMB and HML do not reject under HAC. Thus the historical market result is robust to this particular short-run dependence adjustment, but full-sample normalization and estimation of the combination still prevent interpreting it as implementable alpha.
+\begin{table}[H]\centering
+\caption{Selected recursive real-time comparisons}
+\input{tables/realtime}
+\tcaption{965 evaluation months. Raw denotes the original-only portfolio with recursively estimated weights; Combo denotes the portfolio that can combine original and managed returns. Pub. denotes published benchmark Sharpe ratios from Table 5 Panel A in COWY. $p$ (SR) and $p$ (CER) test equality of the respective performance measures; $\Delta$ CER is combination minus original-only in annual percentage points.}
+\end{table}
+All three recursive combination Sharpe and CER point estimates are lower than the original-only alternatives. None is significant at 5\% by the paper-aligned tests. The approximately 0.043 reduction in market SR contrasts with the in-sample market alpha. Parameter estimation and changing factor dynamics offer a plausible explanation, but this restricted replication does not identify the cause.
+
+\subsection{Volatility persistence and return predictability}
+\begin{table}[H]\centering
+\caption{Lagged-variance regressions: risk persistence versus return association}\label{tab:signal}
+\input{tables/signal}
+\tcaption{Calibration: 666 months; evaluation: 84 months. $\hat\phi$ is the slope in the log-variance equation; Corr. is the corresponding log-variance correlation. $\hat\delta$ is the slope in the monthly percentage-return equation. SEs and two-sided normal-reference $p$-values are Bartlett HAC (lag 3); intercepts, confidence intervals and $R^2$ values are in the accompanying R results. These are exploratory in-sample fits within each labeled window.}
+\end{table}
+Lagged log variance is positively associated with current log variance for every factor in both periods. The market coefficient decreases from 0.705 to 0.518 and the size-factor coefficient from 0.670 to 0.451; value retains substantial persistence (0.683 in evaluation). All six variance slopes reject zero at the nominal 5\% level. The market evaluation regression explains about 27\% of realized log-variance variation within that sample. The regression does not evaluate out-of-sample forecasting accuracy. Meanwhile the calibration return slopes are small and imprecise; none rejects zero. In 2019--2025 the market return slope is positive (1.096 monthly percentage points per log-variance unit, $p=0.065$), with a 95\% interval of approximately $[-0.07,2.26]$. None of the three evaluation return slopes rejects zero at 5\%. The two regressions therefore support persistence of risk, but do not establish reliable return predictability or a causal explanation for portfolio performance. The apparent positive market-return association is consistent with the rebound interpretation explored below; its uncertainty precludes a stronger claim.
+\subsection{Recent portfolio performance and benchmark comparisons}
+
+
+Table~\ref{tab:recent} presents the complete performance comparison. Volatility management reduces realized volatility and drawdown for all three factors, but the managed net Sharpe ratio is lower in every case. For SMB, the lower Sharpe ratio occurs despite an improvement in mean return, because the mean remains negative and volatility falls considerably. Market maximum drawdown improves from $-25.28\%$ to $-14.07\%$, but Sharpe falls from 0.848 to 0.432. The decline is economically sizable but imprecise (95\% paired 12-month block-bootstrap interval: $[-1.050,0.148]$). The annualized net mean is 4.24\%, compared with 14.64\% for unit market exposure. SMB and HML have negative excess means under both strategies, so the certainty-equivalent criterion provides a useful complementary comparison. The CER criterion at $\gamma=5$ improves for SMB and HML relative to unit exposure, by 2.44 and 4.44 percentage points respectively. The exploratory 12-month paired-block CER tests give $p=0.408$ and $0.412$ for SMB and HML respectively; neither supports a statistically reliable improvement. The market CER gap is negative ($p=0.315$). This does not establish timing skill.
+\begin{table}[H]\centering
+\caption{Recent factor performance, January 2019--December 2025}\label{tab:recent}
+\input{tables/performance}
+\tcaption{84 months. Mean, volatility and CER are annualized; SR is Sharpe ratio; MDD is signed maximum drawdown of the excess-return index. Unmanaged is unit factor exposure; uncapped and capped gross returns exclude turnover costs, and capped net includes them. Static realized match is the no-cost ex post benchmark; static pre-2019 net is the training-calibrated constant exposure after its entry cost.}
+\end{table}
+
+\begin{table}[H]\centering
+\caption{Calibration, exposure and cost accounting}
+\input{tables/calibration}
+\tcaption{$c$ denotes the fixed training scaling constant; $\bar w$ is mean exposure; cap hits count months at 2. Turnover is average absolute monthly exposure change; cost is annualized mean drag (percentage points). $q$ is the fixed pre-2019 constant-exposure benchmark; $q^*$ matches realized net volatility using hindsight.}
+\end{table}
+The cap binds for the market only three times, and never for SMB or HML. Annual market cost is about 0.52 percentage points. The mean HML exposure is 0.179, indicating that the strategy achieves a substantial reduction in exposure as well as dynamic variation in timing. In this sample, the unit investment and fixed pre-2019 constant-exposure benchmark both have higher Sharpe than managed net for every factor.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{../figures/wealth.pdf}
+\caption{Cumulative excess-return index, January 2019--December 2025. Unmanaged, managed net, and fixed pre-2019 constant-exposure portfolios all start at one; the index excludes risk-free interest. Author calculations using French factor returns.}
+\end{figure}
+The pre-2019 constant-exposure benchmark has market volatility of 14.45\%, versus 9.80\% for the managed strategy. The training-period risk ratio does not carry over exactly to the evaluation period. To isolate risk ex post, the realized-risk-matched market benchmark holds 0.568 units, earns 8.32\% annually at exactly 9.80\% volatility, and has a 14.81\% drawdown. At identical volatility, it earns 4.08 percentage points more than managed net; this translates the Sharpe gap into a realized return difference. At realized matched risk, static CER exceeds managed CER for all three factors; SMB and HML's lower-risk static portfolios also have less severe drawdowns. Although the ex post benchmark cannot be implemented with prior information, it shows that constant lower exposure can deliver the same realized volatility with a higher average return.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{../figures/matched_risk.pdf}
+\caption{Annualized mean excess returns at matched realized volatility (2019--2025). Within each factor, both portfolios have the volatility shown at left. The connecting segment is the return gap at equal risk; the static match is an ex post diagnostic. Author calculations using French factor returns.}
+\end{figure}
+\subsection{Risk aversion and certainty-equivalent performance}
+The Sharpe ratio does not explicitly account for heterogeneity in risk aversion. Let subscripts $m$ and $b$ denote managed net and the selected benchmark, respectively. Let $\mu_m,\mu_b$ be their annualized arithmetic excess means (decimals), and let $V_m,V_b$ be their annualized return variances (12 times the monthly sample variance). Subtracting the benchmark CER from managed CER gives
+\begin{equation}
+\Delta\mathrm{CER}(\gamma)=(\mu_m-\mu_b)+\frac{\gamma}{2}(V_b-V_m).
+\end{equation}
+Setting this difference to zero when $V_b>V_m$ and $\mu_b>\mu_m$ gives the break-even coefficient
+\begin{equation}
+\gamma^*=\frac{2(\mu_b-\mu_m)}{V_b-V_m}.
+\end{equation}
+At $\gamma=\gamma^*$ the two strategies have equal estimated certainty-equivalent returns. Above this threshold the estimated variance benefit outweighs the mean-return loss; below it the benchmark is preferred. This is an algebraic crossover in sample moments, not a recommendation or a statistically estimated preference parameter. At equal realized volatility, utility rankings depend solely on mean returns.
+\begin{table}[H]\centering
+\caption{Realized mean--variance preference and break-even risk aversion}\label{tab:gamma}
+\input{tables/risk_aversion}
+\tcaption{Annualized managed-net minus benchmark CER, percentage points; positive values favor managed net. Fixed static is the pre-2019 calibrated constant-exposure strategy including entry cost. For numeric thresholds, managed net is favored above $\gamma^*$. Dominates means higher sample mean and lower sample variance for all $\gamma\geq0$.}
+\end{table}
+MKT requires $\gamma>10.31$ to exceed unit exposure in realized CER and $\gamma>14.22$ to exceed the attainable training-static benchmark. The market's risk reduction therefore comes with a substantial mean-return opportunity cost. For HML the threshold is much lower (0.82 versus unit, 1.23 versus fixed static) because the reduction in variance is large relative to the decline in mean return. SMB has a higher sample mean and lower variance than unit exposure, so it dominates that specific benchmark in realized mean--variance space; it does not dominate the fixed-static comparison at every risk-aversion level. The realized-risk-matched static strategies earn higher means at identical volatility for every factor, so managed net cannot outperform those descriptive comparisons at any nonnegative $\gamma$. These rankings depend on realized moments and are particularly uncertain in the short recent window; they do not establish population dominance or optimal future risk aversion.
+\subsection{Decomposition of the mean-return gap}
+Let $N=84$ denote the evaluation sample size, $\bar w$ the mean factor exposure, $\bar r$ the mean original return, and $\overline{r^{net}}$ the mean managed net return. Define $\operatorname{Cov}_N(w,r)=N^{-1}\sum_{t=1}^N(w_t-\bar w)(r_t-\bar r)$, using $N$ rather than $N-1$ for an exact identity. Let $\Delta w_t=w_t-w_{t-1}$ and let $\kappa=0.001$ be the decimal cost per unit of exposure change. Substituting the net-return rule and applying $\overline{wr}=\bar w\bar r+\operatorname{Cov}_N(w,r)$ gives the annualized mean-return gap:
+\begin{equation}
+12(\overline{r^{net}}-\bar r)=
+\underbrace{12(\bar w-1)\bar r}_{\text{average exposure}}+
+\underbrace{12\operatorname{Cov}_N(w,r)}_{\text{timing}}-
+\underbrace{12\overline{\kappa|\Delta w_t|}}_{\text{cost}}.
+\end{equation}
+This is an accounting identity rather than a causal attribution. It separates the return that would have resulted from constant average exposure from the covariance of monthly weights with contemporaneous realized returns. The covariance term is negative for all three factors, indicating that larger realized returns tended to occur at lower exposure, on average. For the market, it accounts for 4.48 percentage points of the 10.41 point annualized gap, beyond the average-exposure effect. SMB's positive exposure contribution arises from reducing exposure to a factor with a negative sample mean.
+\begin{table}[H]\centering
+\caption{Mean-return gap decomposition (annual percentage points)}
+\input{tables/decomp}
+\tcaption{Net managed minus unit exposure. Components sum exactly before rounding. Negative timing is descriptive realized covariance, not causal evidence.}
+\end{table}
+\subsection{Performance following high-volatility months}
+To assess whether the timing penalty reflects missed rebounds, I classify months by whether lagged variance is at or above the factor's pre-2019 75th percentile (the cutoff for the highest quarter of past values) and whether the current return is positive. The first classification could be made in real time; the second requires the realized outcome and is strictly diagnostic. Summing $(w_t-1)r_t$ within each cell and annualizing by the full 84-month denominator yields additive contributions to the gross mean gap.
+\begin{table}[H]\centering
+\caption{Gross annualized gap contributions by volatility and outcome}
+\input{tables/regimes}
+\tcaption{High = lagged variance at or above the training 75th percentile. Each cell contributes to the full-sample gap, not a conditional mean or a forecast.}
+\end{table}
+For MKT, the 22 high-volatility positive months contribute $-13.55$ percentage points; 13 high-volatility nonpositive months offset 7.49 points. The portfolio's average weight in each high-volatility cell is roughly 0.22. The rule reduced losses in adverse months but also reduced exposure during positive-return months. In March 2020, its exposure is 0.167 and gross excess return $-2.23\%$ versus $-13.37\%$ unmanaged. By April 2020, exposure is only 0.0126; a 13.60\% market rebound becomes 0.17\% gross. This episode illustrates the opportunity cost of defensive positioning when volatility remains elevated during a market recovery.
+\begin{figure}[H]\centering
+\includegraphics[width=.90\linewidth]{../figures/market_exposure.pdf}
+\caption{MKT exposure and realized excess returns. Sage bars are positive unmanaged returns, amber bars are negative; the forest-green line is managed gross. Low exposures following spikes can coincide with losses and rallies. Author calculations using French factor returns.}
+\end{figure}
+HML spends 79 of 84 months above its training high-variance threshold. Thus, the threshold that identifies the upper quarter of training volatility classifies nearly the entire recent HML sample as high volatility. There are only five other HML observations; no inferential claim should be made from their cell means.
+\subsection{Statistical inference and sensitivity analysis}
+\begin{table}[H]\centering
+\caption{Managed net versus unit exposure: exploratory uncertainty}
+\input{tables/inference}
+\tcaption{$\Delta$ SR is managed net minus unmanaged Sharpe; CI denotes the 95\% bootstrap confidence interval with 12-month blocks. $p_L$ is the two-sided Sharpe test using block length $L$, with 5,000 paired replicates. Holm denotes the adjusted 12-month $p$-value across the three factors. HAC $p$ separately tests the paired mean-return gap (Bartlett lag 3).}
+\end{table}
+The market's mean-return gap is negative and the HAC test yields $p=0.016$ (95\% interval: from $-18.90$ to $-1.92$ percentage points). The Sharpe test, in contrast, does not reject equality. HML's 12-month unadjusted Sharpe $p=0.0164$ is below 0.05, but the 3- and 6-month values (0.0580 and 0.0502) are not. The Holm-adjusted 12-month result is 0.0492. The separately seeded 12-month bootstrap in the original replication code produces an adjusted value of 0.0510. Whether the result rejects at the nominal threshold depends on the bootstrap seed and block length. With just seven non-overlapping 12-month blocks in the sample, the evidence of a negative Sharpe difference is sensitive to the inference specification. Relative to the attainable training-static benchmark, managed net Sharpe gaps are $-0.415$, $-0.361$ and $-0.415$ for MKT, SMB and HML; the 12-month bootstrap $p$-values are 0.186, 0.100 and 0.017, respectively. This comparison is subject to the same sensitivity and limited sample size. Absence of rejection is not evidence of equivalence.
+
+The main specification is the fixed inverse-variance rule, cap 2, cost 10 bp. I investigate the economics of these choices rather than selecting the most favorable retrospective configuration. The sensitivity grid varies the variance exponent $\lambda\in\{1/2,1\}$ in $w_t=\min\{C,c_\lambda/v_{t-1}^{\lambda}\}$, where $C$ is the exposure cap and $c_\lambda=\operatorname{sd}_{\mathcal T}(r_t)/\operatorname{sd}_{\mathcal T}(r_t/v_{t-1}^{\lambda})$ matches uncapped training-period volatility for that exponent. I consider $C\in\{1,2,3\}$ and turnover costs of 0, 10, 25, and 50 bp, with each cost converted to a decimal rate $\kappa$ before subtracting it from returns. All 24 configurations per factor are reported in the supplement.
+\begin{table}[H]\centering
+\caption{Sensitivity to exposure power, cap and turnover penalty}
+\input{tables/grid}
+\tcaption{Power is the exponent $\lambda$. SR (2,10) and MDD refer to cap 2, cost 10 bp; Min SR and Max SR cover all 12 configurations of each exponent. No grid result is used to retune the primary specification.}
+\end{table}
+Inverse volatility ($\lambda=1/2$) is less aggressive than inverse variance and generates a market Sharpe of 0.687 at the common cap and cost, versus 0.432. It retains greater average exposure (0.882 versus 0.630), suggesting that a less aggressive response to changes in volatility preserves more participation in the market. Eliminating turnover costs from the inverse-variance strategy does not reverse the main result, and even the largest Sharpe among the 24 market variants (0.805) falls below the original factor (0.848). The grid's SMB and HML variants likewise have lower Sharpe ratios than unit exposure. However, drawdowns and CER need not rank these strategies in the same order as Sharpe. A flatter weighting rule is economically plausible, but this comparison is retrospective and cannot establish a superior rule in future samples.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{../figures/sensitivity.pdf}
+\caption{Annualized Sharpe ratios for inverse-variance rules with three exposure caps over four transaction-cost scenarios, January 2019--December 2025. The dashed reference line is unit exposure. Author calculations using French factor returns.}
+\end{figure}
+\section{Conclusion and Limitations}
+The fixed volatility-management rule reduced realized volatility and drawdowns in 2019--2025, but produced lower estimated Sharpe ratios for all three factors. Evidence of statistically significant deterioration is sensitive to the inference specification. Lagged variance was positively associated with subsequent variance, while the return regressions provided limited evidence of return predictability. Positive historical spanning alpha for the market coexisted with weaker recursive portfolio performance. For the market factor, lower average exposure and negative exposure-return covariance accounted for most of the return shortfall. Trading costs explained a smaller share. The ex post realized-risk-matched static benchmarks had higher sample Sharpe ratios for all three factors. Relative to unit market exposure, the managed strategy improved estimated mean--variance utility only when risk aversion exceeded 10.31.
+
+These findings have several limitations. The evaluation spans 84 months, including the COVID-19 period. Although monthly exposure uses only earlier-dated observations, the research design was selected retrospectively and the archived returns may incorporate revisions. Three correlated U.S. factors cannot establish general performance across asset classes; the turnover model excludes financing and constituent trading expenses. Historical inference relies on restrictive normal-moment and covariance assumptions. Recent block-bootstrap inference is sensitive to block length and conditions on estimated return paths. The multiple-testing adjustment covers a limited family of comparisons, and the additional diagnostics are exploratory. Separate period regressions do not establish a structural break or rule out return predictability. A prospective evaluation would precommit to one rule and outcome, preserve point-in-time data, and incorporate more realistic trading costs.
+
+Whether the reduction in risk is worthwhile depends on risk aversion and the benchmark.
+\appendix
+\section{Reproducibility Notes}
+The \href{https://github.com/marcusmaraia/volatility-management-replication}{GitHub repository} contains the original replication of selected results from Tables 1, 3, and 5 of \citet{cederburg2020}. The accompanying \texttt{final\_project/} directory contains the archived data, R scripts, numerical outputs, and instructions for rebuilding the manuscript. All empirical estimates, tables, and figures are reproducible from these materials. The validation and audit files document the numerical checks and differences from earlier replication outputs.
+
+\small
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
