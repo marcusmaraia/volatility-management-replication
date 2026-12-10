@@ -1,14 +1,38 @@
-# Can Volatility Management Beat the Market?
+# The Cost of Being Defensive
+
+*Empirical Volatility Management: Risk Reduction versus Risk-Adjusted Performance*
 
 **Marcus Maraia | STAT 5200: Applied Econometrics I (Fall 2026) | University of Pennsylvania**
 
-A restricted replication of Cederburg, O’Doherty, Wang, and Yan (2020), *On the Performance of Volatility-Managed Portfolios*, using the market (MKT), size (SMB), and value (HML) factors.
+This repository contains the STAT 5200 final research project and the preceding restricted replication of Cederburg, O’Doherty, Wang, and Yan (2020), *On the Performance of Volatility-Managed Portfolios*, using the U.S. market (MKT), size (SMB), and value (HML) factors.
 
 **Question:** Does reducing factor exposure after volatile months improve performance when investment decisions must use information available at the time?
 
-The project establishes a historical benchmark for studying volatility management after trading costs and leverage limits. This repository covers the replication assignment, with one preliminary extension connecting it to the proposed research question.
+## Final research project
 
-## Contents
+- [**Final paper (PDF)**](final_project/paper/main.pdf)
+- [Research documentation and reproduction instructions](final_project/README.md)
+- [R analysis code](final_project/code/), [numerical results](final_project/results/), and [figures](final_project/figures/)
+- [Validation record](final_project/VALIDATION.md) and [replication audit](final_project/AUDIT.md)
+
+The final project extends the historical replication to January 2019–December 2025 with a fixed pre-2019 calibration, exposure caps, and turnover costs. It adds matched-risk benchmarks, variance and return regressions, mean–variance preference diagnostics, return-gap decomposition, and sensitivity analysis.
+
+In the recent sample, managed portfolios exhibit lower realized volatility and maximum drawdowns but lower estimated Sharpe ratios for all three factors. The market Sharpe ratio falls from 0.848 to 0.432; the 95% paired 12-month block-bootstrap interval for the difference is [−1.050, 0.148]. Evidence of statistically significant Sharpe deterioration is sensitive to the inference specification.
+
+To reproduce the full final project from the repository root:
+
+```bash
+cd final_project
+bash run_all.sh
+```
+
+The full workflow uses base R, pdfLaTeX, and BibTeX. The data, code, and manuscript source are included; see the [final project README](final_project/README.md) for requirements and output definitions.
+
+---
+
+## Historical replication
+
+### Replication contents
 
 - [Presentation and findings](#presentation-and-findings)
 - [Data](#data)
@@ -56,7 +80,7 @@ The preserved raw archives identify the **September 2026 CRSP database vintage**
 - **Selected Table 3 Panel A results:** use OLS spanning regressions and White HC0 inference to assess historical alpha beyond each original factor.
 - **Selected Table 5 Panel A results:** estimate allocations recursively using past observations, risk aversion of 5, and the main text’s total-factor-exposure limit of 5.
 - **Inference:** historical Sharpe tests follow Jobson–Korkie with the Memmel correction; CER tests use the paper’s DeMiguel et al. normal approximation.
-- **Preliminary extension:** fix pre-2019 scaling, cap exposure at 2, and charge 10 basis points per unit of exposure change. Its paired 12-month block bootstrap uses 5,000 replicates and seed 5200; it is separate from the published historical tests.
+- **Preliminary extension:** fix pre-2019 scaling, cap exposure at 2, and charge 10 basis points per unit of exposure change. The original preliminary version uses a paired 12-month block bootstrap with 5,000 replicates and seed 5200; the final project extends this inference and documents its own random seeds.
 
 ## Technology and reproduction
 
@@ -94,6 +118,7 @@ bash scripts/build_slides.sh
 | `results/` | Tables, comparisons, strategy paths, inference, and figures |
 | `presentation/` | Slide PDF and editable source |
 | `reports/` | Results, audit, validation, and environment information |
+| `final_project/` | Completed research paper, R analysis, data, figures, and reproducibility files |
 | `.gitignore` | Excludes temporary files |
 
 ## Limitations and lessons
@@ -102,7 +127,7 @@ This is a **three-factor replication of selected results**, not the full 103-str
 
 The data vintage differs from the publication’s, so numerical equality is not claimed. The audit explains the paper’s differing leverage descriptions and the implemented rule.
 
-HC0 does not correct serial correlation; historical tests use normal approximations. Extension inference is exploratory, conditional on generated paths, and unadjusted for multiple comparisons. Costs are factor-exposure proxies, and drawdowns compound excess returns rather than complete investor wealth.
+HC0 does not correct serial correlation; historical tests use normal approximations. The preliminary extension inference is exploratory, conditional on generated paths, and unadjusted for multiple comparisons; the final project reports Holm-adjusted Sharpe tests by factor family and block-length sensitivity. Costs are factor-exposure proxies, and drawdowns compound excess returns rather than complete investor wealth.
 
 The main lessons are to track units and vintages, lag signals, distinguish hindsight from real-time decisions, and separate alpha, Sharpe improvement, and risk reduction.
 
@@ -112,4 +137,4 @@ The main lessons are to track units and vintages, lag signals, distinguish hinds
 - Moreira and Muir (2017). *Volatility-Managed Portfolios*. Journal of Finance, 72(4), 1611–1644. [DOI](https://doi.org/10.1111/jofi.12513).
 - Kenneth R. French: [factor data](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html).
 
-Course replication by Marcus Maraia. This repository uses a separate R implementation of the published methods; the paper authors’ original code is not included. Charts are generated from the replication results. 
+Historical replication and final research project by Marcus Maraia. This repository uses a separate R implementation of the published methods; the paper authors’ original code is not included. Charts are generated from the replication results.
